@@ -47,6 +47,24 @@ VCR.configure do |config|
     config.filter_sensitive_data("<#{key}>") { ENV[key] }
   end
 
+  # Never record real credentials in cassettes (PLAT-4449: a Cylera JWT was recorded in cylera.yml).
+  # The env list above only covers known variables; this scrubs every auth header and token-like JSON
+  # field of any connector when a cassette is (re)recorded. Playback is unaffected: requests are matched
+  # by method and URI only.
+  sensitive_headers = /\A(authorization|proxy-authorization|x-api-key|x-auth-token|x-risk-token|cookie|set-cookie)\z/i
+  sensitive_json = /"(token|access_token|refresh_token|id_token|api_key|apikey|api_token|client_secret|secret|password)"\s*:\s*"[^"]*"/i
+  config.before_record do |interaction|
+    [interaction.request, interaction.response].each do |message|
+      message.headers.each_key do |name|
+        message.headers[name] = ["<REDACTED>"] if name.match?(sensitive_headers)
+      end
+      body = message.body
+      next unless body.is_a?(String) && body.valid_encoding?
+
+      message.body = body.gsub(sensitive_json) { |match| match.sub(/:\s*"[^"]*"\z/, ':"<REDACTED>"') }
+    end
+  end
+
   # Ensure the log directory exists
   FileUtils.mkdir_p("log")
   config.debug_logger = File.open("log/vcr_debug.log", "w")

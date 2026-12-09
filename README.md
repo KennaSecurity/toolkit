@@ -157,6 +157,15 @@ If you have fixed a bug, enhanced a task, or added a new toolkit task, please sh
 
 <img width="819" alt="proper fork comparison when creating a PR" src="https://github.com/jgarber/toolkit/assets/8061/c3c5cca7-f8af-427f-a932-6f798d91c7e1">
 
+## Credentials in tests
+
+This repository is public, so anything committed here (including git history) is public too.
+
+- Never put a real API key, token or password into a spec, fixture or cassette. Use obvious fakes, for example `00000000-0000-0000-0000-000000000000` or `test-<service>-token`.
+- Real credentials for recording cassettes come only from environment variables (see the `filter_sensitive_data` list in `spec/rspec_helper.rb`; add your variable there).
+- When a cassette is recorded, `spec/rspec_helper.rb` also replaces auth headers (`Authorization`, `X-Risk-Token`, cookies, ...) and token-like JSON fields (`token`, `api_key`, `password`, ...) with `<REDACTED>`. Check a new cassette before committing it anyway.
+- If a real credential was committed, removing it in a new commit is not enough: revoke or rotate it at the provider.
+
 ## QA
 
 If you wish to upload the /output folder to your local development environment, run:
