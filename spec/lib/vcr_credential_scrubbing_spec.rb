@@ -20,7 +20,8 @@ RSpec.describe "VCR credential scrubbing" do
       "1.1"
     )
   end
-  let(:interaction) { VCR::HTTPInteraction.new(request, response) }
+  # Hooks receive the HookAware wrapper (filter_sensitive_data hooks call #filter! on it).
+  let(:interaction) { VCR::HTTPInteraction::HookAware.new(VCR::HTTPInteraction.new(request, response)) }
 
   # Tag-filtered hooks read cassette.tags, so pass a cassette stand-in with no tags.
   before { VCR.configuration.invoke_hook(:before_record, interaction, double("cassette", tags: [])) }
