@@ -22,7 +22,8 @@ RSpec.describe "VCR credential scrubbing" do
   end
   let(:interaction) { VCR::HTTPInteraction.new(request, response) }
 
-  before { VCR.configuration.invoke_hook(:before_record, interaction, nil) }
+  # Tag-filtered hooks read cassette.tags, so pass a cassette stand-in with no tags.
+  before { VCR.configuration.invoke_hook(:before_record, interaction, double("cassette", tags: [])) }
 
   it "redacts auth and cookie headers and keeps the others" do
     expect(request.headers["Authorization"]).to eq(["<REDACTED>"])
