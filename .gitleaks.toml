@@ -20,6 +20,8 @@ description = "Spec of the VCR credential scrubber: contains fake credentials on
 paths = ['''^spec/lib/vcr_credential_scrubbing_spec\.rb$''']
 
 [[allowlists]]
+# regexTarget "match" (not "line"): cassette bodies are one long line, so a line-level allowlist
+# would also hide any real secret next to the token.
 description = "AWS pagination tokens (nextToken) in recorded cassettes"
-regexTarget = "line"
-regexes = ['''nextToken''']
+regexTarget = "match"
+regexes = ['''(?i)nexttoken''']
