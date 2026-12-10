@@ -38,4 +38,20 @@ RSpec.describe "VCR credential scrubbing" do
     expect(request.body).to eq('{"username":"user","password":"<REDACTED>","api_key":"<REDACTED>"}')
     expect(response.body).to eq('{"token":"<REDACTED>", "accessToken":"<REDACTED>", "clientSecret":"<REDACTED>", "name": "kept"}')
   end
+
+  it "redacts form-encoded OAuth bodies, AWS STS XML credentials and escaped values" do
+    form = VCR::Request.new(:post, "https://auth.example.test/token",
+                            "grant_type=client_credentials&client_id=abc&client_secret=s3cr3t", {})
+    sts = VCR::Response.new(VCR::ResponseStatus.new(200, "OK"), {},
+                            "<Credentials><AccessKeyId>ASIAX</AccessKeyId><SecretAccessKey>abc</SecretAccessKey>" \
+                            "<SessionToken>zzz</SessionToken></Credentials>", "1.1")
+    escaped = VCR::Response.new(VCR::ResponseStatus.new(200, "OK"), {}, '{"password":"p\\"q","tokenType":"Bearer"}', "1.1")
+    [VCR::HTTPInteraction.new(form, sts), VCR::HTTPInteraction.new(form, escaped)].each do |raw|
+      VCR.configuration.invoke_hook(:before_record, VCR::HTTPInteraction::HookAware.new(raw), double("cassette", tags: []))
+    end
+    expect(form.body).to eq("grant_type=client_credentials&client_id=abc&client_secret=<REDACTED>")
+    expect(sts.body).to eq("<Credentials><AccessKeyId><REDACTED></AccessKeyId><SecretAccessKey><REDACTED></SecretAccessKey>" \
+                           "<SessionToken><REDACTED></SessionToken></Credentials>")
+    expect(escaped.body).to eq('{"password":"<REDACTED>","tokenType":"Bearer"}')
+  end
 end
