@@ -45,7 +45,7 @@ If an HTTP `401 Unauthorized` status code is returned, then verifying the value 
 [+] (20230306151130) 
 [+] (20230306151130) Launching the Kenna API Token Check task!
 [+] (20230306151131) 
-[ ] (20230306151131) Kenna API key: 2xTEfWtFB2yp4KYp2sWfLuRr13-9PqQu47jsAKQk5yDJMvXYjribhdY9t81EmtXq
+[ ] (20230306151131) Kenna API key: 0000000000000000000000000000000000000000000000000000000000000000
 [+] (20230306151131) Connectors: 3
 [+] (20230306151132) Users: 226
 [+] (20230306151133) Roles: 21

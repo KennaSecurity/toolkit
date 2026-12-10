@@ -47,6 +47,33 @@ VCR.configure do |config|
     config.filter_sensitive_data("<#{key}>") { ENV[key] }
   end
 
+  # Never record real credentials in cassettes (PLAT-4449: a Cylera JWT was recorded in cylera.yml).
+  # The env list above only covers known variables; this scrubs every auth header and token-like JSON
+  # field of any connector when a cassette is (re)recorded. Playback is unaffected: requests are matched
+  # by method and URI only.
+  sensitive_headers = /\A(authorization|proxy-authorization|x-api-key|x-api-token|x-auth-token|x-risk-token|x-amz-security-token|api-key|cookie|set-cookie)\z/i
+  # Key names, snake_case and camelCase (access_token / accessToken ...): optional underscore, case-insensitive
+  sensitive_keys = "token|access_?token|refresh_?token|id_?token|api_?key|api_?token|client_?secret|private_?key|authorization|secret|password"
+  sensitive_json = /"(#{sensitive_keys})"\s*:\s*"(?:[^"\\]|\\.)*"/i
+  # OAuth token exchanges send application/x-www-form-urlencoded bodies
+  sensitive_form = /(\A|&)(#{sensitive_keys})=[^&]*/i
+  # AWS STS / IAM XML responses (2023: temporary credentials were recorded in aws_sts.yml)
+  sensitive_xml = %r{<(AccessKeyId|SecretAccessKey|SessionToken)>[^<]*</\1>}
+  config.before_record do |interaction|
+    [interaction.request, interaction.response].each do |message|
+      message.headers.each_key do |name|
+        message.headers[name] = ["<REDACTED>"] if name.match?(sensitive_headers)
+      end
+      body = message.body
+      next unless body.is_a?(String) && body.valid_encoding?
+
+      body = body.gsub(sensitive_json) { "\"#{Regexp.last_match(1)}\":\"<REDACTED>\"" }
+      body = body.gsub(sensitive_xml) { "<#{Regexp.last_match(1)}><REDACTED></#{Regexp.last_match(1)}>" }
+      body = body.gsub(sensitive_form) { "#{Regexp.last_match(1)}#{Regexp.last_match(2)}=<REDACTED>" } unless body.lstrip.start_with?("{", "[", "<")
+      message.body = body
+    end
+  end
+
   # Ensure the log directory exists
   FileUtils.mkdir_p("log")
   config.debug_logger = File.open("log/vcr_debug.log", "w")

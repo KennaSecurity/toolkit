@@ -11,7 +11,7 @@ RSpec.describe Kenna::Toolkit::SnykV2Task do
   describe "#run" do
     let(:connector_run_success) { true }
     let(:kenna_client) { instance_double(Kenna::Api::Client, upload_to_connector: { "data_file" => 12 }, run_files_on_connector: { "success" => connector_run_success }) }
-    let(:options) { { snyk_api_token: '2dfbc991-a5e2-487b-a19c-eeb213bd0c7c', import_type: } }
+    let(:options) { { snyk_api_token: '00000000-0000-0000-0000-000000000000', import_type: } }
 
     before do
       @now = Date.new(2024, 10, 8)
