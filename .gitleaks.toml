@@ -1,0 +1,27 @@
+# PLAT-4449: config for the "Secret scan" workflow (.github/workflows/gitleaks.yml).
+# Default gitleaks rules plus a narrow allowlist of values that are known not to be secrets.
+# Do not allowlist a real credential here: revoke it at the provider instead.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Obvious fake values used in specs and cassettes"
+regexTarget = "match"
+regexes = [
+  '''00000000-0000-0000-0000-000000000000''',
+  '''<REDACTED>''',
+  '''<[A-Z0-9_]+>''',
+  '''test-[a-z0-9-]+-token''',
+]
+
+[[allowlists]]
+description = "Spec of the VCR credential scrubber: contains fake credentials on purpose"
+paths = ['''^spec/lib/vcr_credential_scrubbing_spec\.rb$''']
+
+[[allowlists]]
+# regexTarget "match" (not "line"): cassette bodies are one long line, so a line-level allowlist
+# would also hide any real secret next to the token.
+description = "AWS pagination tokens (nextToken) in recorded cassettes"
+regexTarget = "match"
+regexes = ['''(?i)nexttoken''']
