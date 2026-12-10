@@ -14,7 +14,7 @@ http_interactions:
       Content-Type:
       - application/json
       Authorization:
-      - Token 2dfbc991-a5e2-487b-a19c-eeb213bd0c7c
+      - Token <SNYK_API_TOKEN>
       Accept-Encoding:
       - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Host:
@@ -71,7 +71,7 @@ http_interactions:
       Content-Type:
       - application/json
       Authorization:
-      - Token 2dfbc991-a5e2-487b-a19c-eeb213bd0c7c
+      - Token <SNYK_API_TOKEN>
       Accept-Encoding:
       - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Host:

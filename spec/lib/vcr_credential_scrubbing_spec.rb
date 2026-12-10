@@ -9,14 +9,14 @@ RSpec.describe "VCR credential scrubbing" do
       :post,
       "https://api.example.test/login",
       '{"username":"user","password":"secret-pass","api_key":"key-123"}',
-      { "Authorization" => ["Bearer real-token"], "X-Risk-Token" => ["kenna-token"], "Content-Type" => ["application/json"] }
+      { "Authorization" => ["Bearer real-token"], "X-Risk-Token" => ["kenna-token"], "X-API-TOKEN" => ["edgescan-token"], "Content-Type" => ["application/json"] }
     )
   end
   let(:response) do
     VCR::Response.new(
       VCR::ResponseStatus.new(200, "OK"),
       { "Set-Cookie" => ["session=abc"], "Content-Type" => ["application/json"] },
-      '{"token": "eyJhbGciOiJIUzI1NiJ9.e30.sig", "name": "kept"}',
+      '{"token": "eyJhbGciOiJIUzI1NiJ9.e30.sig", "accessToken": "abc", "clientSecret": "def", "name": "kept"}',
       "1.1"
     )
   end
@@ -29,12 +29,13 @@ RSpec.describe "VCR credential scrubbing" do
   it "redacts auth and cookie headers and keeps the others" do
     expect(request.headers["Authorization"]).to eq(["<REDACTED>"])
     expect(request.headers["X-Risk-Token"]).to eq(["<REDACTED>"])
+    expect(request.headers["X-API-TOKEN"]).to eq(["<REDACTED>"])
     expect(response.headers["Set-Cookie"]).to eq(["<REDACTED>"])
     expect(request.headers["Content-Type"]).to eq(["application/json"])
   end
 
   it "redacts token-like JSON fields and keeps the others" do
     expect(request.body).to eq('{"username":"user","password":"<REDACTED>","api_key":"<REDACTED>"}')
-    expect(response.body).to eq('{"token":"<REDACTED>", "name": "kept"}')
+    expect(response.body).to eq('{"token":"<REDACTED>", "accessToken":"<REDACTED>", "clientSecret":"<REDACTED>", "name": "kept"}')
   end
 end
